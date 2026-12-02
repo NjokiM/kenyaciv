@@ -1,3 +1,29 @@
 # Visual references we design against. They are sketches and screenshots of
 # other people's sites, not source: handy locally, pointless in history.
 docs/reference/*
+
+# --- Pipeline inputs and intermediates -------------------------------------
+# Untouched downloads (SRTM tiles, OSM extracts, source workbooks) and the
+# per-source cleaned JSON the pipeline reads. ~1 GB of tiles, regenerable with
+# tools/ + pipeline/fetch, never in history. Matches the contract documented
+# in pipeline/core/paths.py (RAW, INTERIM).
+data/raw/
+data/interim/
+
+# --- Python ---------------------------------------------------------------
+# osmium and friends live in a local venv; the runtime pipeline itself is
+# standard library only and never imports anything from here.
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# --- Tooling / local state -------------------------------------------------
+# wrangler (Cloudflare Pages) dev server state, fetch logs, and the partial
+# tiles left behind by an interrupted download.
+.wrangler/
+*.log
+*.part
+
+# --- OS noise --------------------------------------------------------------
+.DS_Store
