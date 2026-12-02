@@ -1,12 +1,3 @@
-data/raw/
-data/interim/
-.venv/
-__pycache__/
-*.pyc
-*.part
-.DS_Store
-.claude/
-out/
-dist/
-kenyaciv.zip
-.wrangler/
+# Visual references we design against. They are sketches and screenshots of
+# other people's sites, not source: handy locally, pointless in history.
+docs/reference/*
