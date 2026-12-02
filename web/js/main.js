@@ -36,7 +36,15 @@ async function main() {
   setInfoData({ counties, hazards });
 
   // ---- chrome: national totals, share, help ----
-  renderKpis(document, nation());
+  // Each KPI chip is a control: clicking it opens the almanac at the section that explains the number,
+  // and the GCP chip also colours the map by income so the stat and the map agree.
+  renderKpis(document, nation(), {
+    onOpen: (section, lens) => {
+      almanacSection = section;
+      if (lens) applyMode(lens);
+      setAlmanac(true);
+    },
+  });
   wireShare(toast, () => {
     const url = new URL(location.href);
     url.hash = currentLens ? currentLens.id : "terrain";

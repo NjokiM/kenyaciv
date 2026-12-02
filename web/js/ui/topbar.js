@@ -3,27 +3,39 @@
 
 import { esc, compact, int } from "../format.js";
 
+// Each KPI is a control, not a label: clicking it opens the almanac at the section that explains the
+// number, so the ribbon behaves like the almanac's own tabs. `onOpen` comes from main.js, which owns
+// which section is showing. No second copy of any fact — the tooltip text is the KPI's own title.
 const KPIS = [
-  { icon: "👥", value: (n) => compact(n.population), title: "Population — KNBS 2019 Census" },
-  { icon: "🏠", value: (n) => compact(n.households), title: "Households — KNBS 2019 Census" },
-  { icon: "🪙", value: (n) => `KSh ${(n.gcp_total / 1e6).toFixed(1)}T`, title: "Gross County Product 2017 — KNBS, sum of 47 counties" },
-  { icon: "🗺️", value: (n) => int(n.counties), title: "Counties — 47 under the 2010 Constitution" },
-  { icon: "🛣️", value: (n) => `${compact(n.road_km)} km`, title: "Road and rail length — OpenStreetMap Geofabrik extract" },
-  { icon: "🌳", value: (n) => int(n.parks), title: "Protected areas — OpenStreetMap / KWS boundaries" },
-  { icon: "⚠️", value: (n) => int(n.disaster_events), title: "Recorded disaster events — NDII inventory" },
+  { icon: "👥", value: (n) => compact(n.population), title: "Population — KNBS 2019 Census", section: "counties" },
+  { icon: "🏠", value: (n) => compact(n.households), title: "Households — KNBS 2019 Census", section: "counties" },
+  { icon: "🪙", value: (n) => `KSh ${(n.gcp_total / 1e6).toFixed(1)}T`, title: "Gross County Product 2017 — KNBS, sum of 47 counties", section: "lenses", lens: "gcp_total" },
+  { icon: "🗺️", value: (n) => int(n.counties), title: "Counties — 47 under the 2010 Constitution", section: "counties" },
+  { icon: "🛣️", value: (n) => `${compact(n.road_km)} km`, title: "Road and rail length — OpenStreetMap Geofabrik extract", section: "resources" },
+  { icon: "🌳", value: (n) => int(n.parks), title: "Protected areas — OpenStreetMap / KWS boundaries", section: "resources" },
+  { icon: "⚠️", value: (n) => int(n.disaster_events), title: "Recorded disaster events — NDII inventory", section: "resources" },
 ];
 
-export function renderKpis(root, nation) {
+export function renderKpis(root, nation, { onOpen } = {}) {
   const host = root.querySelector("#kpis");
   if (!host || !nation) return;
   host.innerHTML = KPIS
     .map((k) => {
       const v = k.value(nation);
-      return v == null
-        ? ""
-        : `<span class="kpi" title="${esc(k.title)}"><i aria-hidden="true">${k.icon}</i><b>${esc(v)}</b></span>`;
+      if (v == null) return "";
+      const label = `<i aria-hidden="true">${k.icon}</i><b>${esc(v)}</b>`;
+      return onOpen
+        ? `<button type="button" class="kpi" data-section="${k.section}"${k.lens ? ` data-lens="${k.lens}"` : ""} title="${esc(k.title)}" aria-label="${esc(k.title)} — open in the almanac">${label}</button>`
+        : `<span class="kpi" title="${esc(k.title)}">${label}</span>`;
     })
     .join("");
+  if (onOpen) {
+    host.onclick = (e) => {
+      const kpi = e.target.closest("[data-section]");
+      if (!kpi) return;
+      onOpen(kpi.dataset.section, kpi.dataset.lens ?? null);
+    };
+  }
 }
 
 // ---- search --------------------------------------------------------------------------------------------------
