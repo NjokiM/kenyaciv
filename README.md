@@ -162,6 +162,17 @@ every dataset against `pipeline/core/contracts.py` before writing. The OSM and
 SRTM prepasses are the only steps that need extra tooling/network time; the
 runtime pipeline never imports `osmium`, rasterio, GDAL or numpy.
 
+## Deploy
+
+`main` is the live branch. Every push to `main` runs
+`.github/workflows/deploy.yml`, which uploads `web/` to Cloudflare Pages
+(project `kenyaciv`) and tags the deployment with the commit sha. There is no
+build step — the data JSON is committed, so a deploy is a file upload.
+
+See [`docs/DEPLOY.md`](docs/DEPLOY.md) for the secrets, the exact token
+permissions required, and why the Pages project cannot use Cloudflare's own git
+integration.
+
 ## Known limitations
 
 - **GCP is 2017** at current prices, and KNBS publishes no constituency GCP;
@@ -183,6 +194,11 @@ runtime pipeline never imports `osmium`, rasterio, GDAL or numpy.
   per-hex fractions are coarse. WorldCover class 0 stays `null`.
 - **SRTM skadi tiles include bathymetry** over ocean; non-positive land
   elevations are treated as no-data, never as zero metres.
+- **Running the test suite rewrites `web/data/*.json`.** The rebuild stamps a
+  fresh `meta.generated` time, so `git status` is dirty afterwards even when the
+  data is identical. Compare semantically (`git diff --numstat` shows the whole
+  single-line file) and `git checkout --` the file if only the timestamp moved.
+
 
 ## Licence
 
