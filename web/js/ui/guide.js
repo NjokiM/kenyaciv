@@ -503,7 +503,7 @@ function renderSources({ sources }) {
     .map((s) => {
       const uses = (s.used_for ?? []).filter((u) => u !== "nation" && u !== "resources");
       const home = s.homepage
-        ? `<a href="${esc(s.homepage)}" target="_blank" rel="noopener" title="Open the dataset's home page">link ↗</a>`
+        ? `<a href="${esc(s.homepage)}" target="_blank" rel="noopener" title="Open the dataset's home page" aria-label="Open the home page of ${esc(s.title)}">source ↗</a>`
         : "";
       return (
         `<tr><td class="alm-src-title"><b>${esc(s.title)}</b></td>` +
@@ -522,7 +522,7 @@ function renderSources({ sources }) {
         "Provenance",
         `<p>Each dataset is fetched, checked against its own published total, then allocated to hexes.
          The registry below is the complete list; a source that is not here is not on the map.</p>` +
-          `<table class="alm-table alm-src"><thead><tr><th>Source</th><th>Publisher</th><th>Licence</th><th>Used for</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
+          `<table class="alm-table alm-src"><thead><tr><th>Source</th><th>Publisher</th><th>Licence</th><th>Used for</th><th class="alm-src-link">Home</th></tr></thead><tbody>${rows}</tbody></table>`
       ) +
       sec(
         "Attribution",
