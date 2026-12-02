@@ -3,7 +3,7 @@
 
 import { esc } from "../format.js";
 
-const TOOLBAR = [
+export const TOOLBAR = [
   { id: "terrain", label: "Terrain", icon: "⛰️" },
   { id: "population", label: "Population", icon: "👥" },
   { id: "gcp_total", label: "Income", icon: "🪙" },

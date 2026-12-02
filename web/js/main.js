@@ -8,7 +8,7 @@ import { loadCatalog, lenses, lensById, nation, groups, valueRGB, rampFor, makeS
 import { renderLegend } from "./ui/legend.js";
 import { show as showInfo, setData as setInfoData } from "./ui/infoPanel.js";
 import { renderKpis, wireSearch, wireShare, wireHelp } from "./ui/topbar.js";
-import { buildToolbar, setToolbarActive, toolbarIds } from "./ui/toolbar.js";
+import { buildToolbar, setToolbarActive, toolbarIds, TOOLBAR } from "./ui/toolbar.js";
 import { renderAlmanac } from "./ui/almanac.js";
 import { toast } from "./ui/toast.js";
 import { esc, formatLensValue } from "./format.js";
@@ -17,10 +17,10 @@ const $ = (sel) => document.querySelector(sel);
 const loadJSON = async (name) => (await fetch(`data/${name}`)).json();
 
 async function main() {
-  const [world, hexesDoc, counties, cities, infrastructure, hazards, catalog, lensDoc] = await Promise.all([
+  const [world, hexesDoc, counties, cities, infrastructure, hazards, catalog, lensDoc, sourcesDoc] = await Promise.all([
     loadJSON("world.json"), loadJSON("hexes.json"), loadJSON("counties.json"),
     loadJSON("cities.json"), loadJSON("infrastructure.json"), loadJSON("hazards.json"),
-    loadCatalog(), loadJSON("lenses.json"),
+    loadCatalog(), loadJSON("lenses.json"), loadJSON("sources.json"),
   ]);
 
   const projection = makeProjection({ ...world.projection });
@@ -93,6 +93,13 @@ async function main() {
       lens: currentLens,
       lensDoc: currentLens ? LENS_VALUES.get(currentLens.id) : null,
       onPick: (id) => { setAlmanac(false); selectCounty(id, { focus: true }); },
+      guide: {
+        nation: nation(),
+        lenses: lenses(),
+        groups: groups(),
+        bar: TOOLBAR,
+        sources: (sourcesDoc.sources ?? []).filter((s) => (s.used_for ?? []).length),
+      },
     });
   }
 

@@ -2,8 +2,9 @@
 // Counties with no measurement sort to the bottom and read "unknown" — never zero.
 
 import { esc, int, formatLensValue, compact } from "../format.js";
+import { renderGuide } from "./guide.js";
 
-export function renderAlmanac(root, { counties, lens, lensDoc, onPick }) {
+export function renderAlmanac(root, { counties, lens, lensDoc, onPick, guide }) {
   const title = root.querySelector("#almanac-title");
   const sub = root.querySelector("#almanac-sub");
   const body = root.querySelector("#almanac-body");
@@ -12,12 +13,20 @@ export function renderAlmanac(root, { counties, lens, lensDoc, onPick }) {
   const values = lensDoc?.county_values ?? null;
   const valueOf = (c) => (lens ? values?.[c.id] : c.population) ?? null;
 
+  // The guide is regenerated on every render so the lens it describes is always the lens on screen.
+  // Its <details> wrapper lives in the markup and is never replaced, so the reader's open/closed
+  // choice survives a lens change.
+  if (guide) renderGuide(root, { ...guide, currentLens: lens });
+
   title.textContent = lens ? lens.title : "Population";
   const known = counties.filter((c) => valueOf(c) != null);
   const missing = counties.length - known.length;
   sub.textContent =
     `${counties.length} counties · ranked by ${lens ? lens.title.toLowerCase() : "population"}` +
     (missing ? ` · ${missing} with no measurement` : "");
+
+  const head = root.querySelector("#almanac-list-head");
+  if (head) head.textContent = `Every county, by ${lens ? lens.title.toLowerCase() : "population"}`;
 
   const rows = [...counties].sort((a, b) => {
     const va = valueOf(a), vb = valueOf(b);
