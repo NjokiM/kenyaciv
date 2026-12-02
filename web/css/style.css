@@ -149,6 +149,42 @@ html, body {
 .tb-item .chev { color: var(--text3); font-size: 8px; margin-left: 1px; }
 .tb-item.active .chev { color: #cfd9e3; }
 
+/* --- Ribbon hover tooltip --------------------------------------------------- */
+/* Rich lens report: title, group, ramp, unit + range, source, one-line summary.
+   Built from the catalogue lens record, so it cannot drift from the almanac. */
+.tb-tip {
+  position: fixed;
+  z-index: 60;
+  max-width: 300px;
+  padding: 10px 12px;
+  background: #101820;
+  border: 1px solid #2a3b4e;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  color: var(--text2);
+  font-size: 11px;
+  line-height: 1.45;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+  pointer-events: none;
+}
+.tb-tip[hidden] { display: none; }
+.tb-tip-h { display: flex; align-items: center; gap: 7px; color: #fff; font-size: 13px; }
+.tb-tip-h i { font-style: normal; font-size: 14px; }
+.tb-tip-g { color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; font-size: 9.5px; }
+.tb-tip-ramp { display: flex; height: 8px; border-radius: 4px; overflow: hidden; }
+.tb-tip-ramp i { flex: 1; }
+.tb-tip-dir { color: var(--text3); }
+.tb-tip-meta { display: flex; justify-content: space-between; gap: 12px; color: #dfe7ef; }
+.tb-tip-src { color: #9fb3c8; font-style: italic; }
+.tb-tip-desc { color: var(--text2); }
+/* Hover/focus only: never on touch, where a pre-tap mouseenter would flash mid-click. */
+@media (hover: none) {
+  .tb-tip { display: none !important; }
+}
+
+
 #lens-pop {
   position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); z-index: 8;
   min-width: 208px; padding: 6px;
