@@ -1,0 +1,14 @@
+4da90a6531ea25b14920070f8786fa00cafa1a0ed753f1270b6ba07e78834797  usaciv-tree-before-kenyaciv
+#
+# Digest of every file of the sibling reference project ../usaciv, taken before
+# any kenyaciv work started, so tests can prove the reference clone was never
+# touched. Reproduce with the very same code the test uses:
+#
+#   python3 - <<'PY'
+#   import hashlib, pathlib
+#   root = pathlib.Path("../usaciv").resolve()
+#   entries = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  ./{p.relative_to(root).as_posix()}"
+#              for p in sorted(p for p in root.rglob("*") if p.is_file())
+#              if p.relative_to(root).parts[0] != ".git" and p.name != ".DS_Store"]
+#   print(hashlib.sha256("\n".join(entries).encode()).hexdigest())
+#   PY

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>kenyaciv — Kenya, from Kenyan open data</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="map" aria-label="Strategy map of Kenya"></canvas>
+
+  <header id="topbar">
+    <div id="brand" title="Kenya, from Kenyan open data">
+      <span class="brand-mark" aria-hidden="true">◆</span>
+      <h1>KENYA<span>civ</span></h1>
+    </div>
+
+    <div id="kpis" aria-label="National totals"></div>
+
+    <div id="search-wrap">
+      <svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" />
+      </svg>
+      <input id="search" type="text" placeholder="Search counties &amp; cities" autocomplete="off"
+             spellcheck="false" aria-label="Search counties and cities" />
+      <kbd>/</kbd>
+      <div id="search-results" hidden role="listbox" aria-label="Search results"></div>
+    </div>
+
+    <div id="actions">
+      <details id="layers-menu">
+        <summary class="icon-btn" title="Map layers" aria-label="Map layers">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M8 2 2 5.2 8 8.4l6-3.2L8 2Z" /><path d="m2 8.2 6 3.2 6-3.2" /><path d="m2 11.2 6 3.2 6-3.2" />
+          </svg>
+        </summary>
+        <div class="menu-body">
+          <label><input type="checkbox" id="ov-roads" checked /> Roads</label>
+          <label><input type="checkbox" id="ov-rail" checked /> Railways</label>
+          <label><input type="checkbox" id="ov-parks" checked /> Protected areas</label>
+          <label><input type="checkbox" id="ov-cities" checked /> Cities</label>
+          <label><input type="checkbox" id="ov-airports" /> Airports</label>
+          <label><input type="checkbox" id="ov-hazards" /> Disasters</label>
+          <label><input type="checkbox" id="ov-labels" checked /> County names</label>
+          <label><input type="checkbox" id="ov-grid" checked /> Hex grid</label>
+        </div>
+      </details>
+
+      <button id="btn-share" class="icon-btn" title="Copy a link to this view" aria-label="Share this view">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M6.5 3.5H4A1.5 1.5 0 0 0 2.5 5v7A1.5 1.5 0 0 0 4 13.5h7a1.5 1.5 0 0 0 1.5-1.5V9.5" />
+          <path d="M9 2.5h4.5V7" /><path d="M13.5 2.5 7.5 8.5" />
+        </svg>
+      </button>
+
+      <button id="btn-help" class="icon-btn" title="Help &amp; shortcuts" aria-label="Help">?</button>
+
+      <button id="btn-almanac" class="pill-btn" aria-pressed="false" title="Rank every county">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M3 3.5A1.5 1.5 0 0 1 4.5 2H13v12H4.5A1.5 1.5 0 0 1 3 12.5v-9Z" />
+          <path d="M3 11.5A1.5 1.5 0 0 1 4.5 10H13" />
+        </svg>
+        Almanac
+      </button>
+    </div>
+  </header>
+
+  <nav id="toolbar" aria-label="Map lenses"></nav>
+  <div id="lens-pop" hidden aria-label="All lenses"></div>
+
+  <div id="zoombar" aria-label="Zoom and compass">
+    <button id="zoom-in" class="zoom-btn" title="Zoom in (+)" aria-label="Zoom in">+</button>
+    <div id="zoom-step" aria-hidden="true">×1.0</div>
+    <button id="zoom-out" class="zoom-btn" title="Zoom out (−)" aria-label="Zoom out">−</button>
+    <button id="zoom-home" class="zoom-btn" title="Back to all of Kenya (0)" aria-label="Reset view">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="M2.5 6.5 8 2.5l5.5 4v6.5H2.5v-6.5Z" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- invisible ruler for the right rail: JS and CSS size the card + legend against this column -->
+  <div id="rail-space" aria-hidden="true"></div>
+
+  <aside id="legend" aria-label="Map legend">
+    <h2 id="legend-title">Terrain</h2>
+    <div id="legend-body"></div>
+    <p id="legend-source"></p>
+    <p id="legend-credit">Design after karpathy.ai/usaciv (MIT) · Data: KNBS, OSM, ESA, NASA</p>
+  </aside>
+
+  <section id="info" hidden aria-label="County details">
+    <button id="info-close" class="card-close" title="Close">✕</button>
+    <p class="micro">COUNTY</p>
+    <h2 id="info-title"></h2>
+    <p id="info-sub"></p>
+    <p id="info-pop"></p>
+    <p id="info-delta"></p>
+    <div id="info-ranks"></div>
+    <div id="info-rows"></div>
+    <div id="info-sectors"></div>
+    <div id="info-hazards"></div>
+    <p id="info-note"></p>
+  </section>
+
+  <section id="almanac" hidden aria-label="County almanac">
+    <button id="almanac-close" class="card-close" title="Close">✕</button>
+    <p class="micro">ALMANAC</p>
+    <h2 id="almanac-title">Counties</h2>
+    <p id="almanac-sub"></p>
+    <div id="almanac-body"></div>
+  </section>
+
+  <section id="help" hidden aria-label="Help">
+    <button id="help-close" class="card-close" title="Close">✕</button>
+    <p class="micro">HELP</p>
+    <h2>Reading the map</h2>
+    <div class="help-grid">
+      <span><kbd>/</kbd></span><span>Search a county or city</span>
+      <span><kbd>Click</kbd></span><span>Select a county for its card</span>
+      <span><kbd>Drag</kbd></span><span>Pan the map</span>
+      <span><kbd>Wheel</kbd></span><span>Zoom in and out</span>
+      <span><kbd>+</kbd> <kbd>−</kbd></span><span>Zoom from the keyboard</span>
+      <span><kbd>Dbl-click</kbd></span><span>Zoom in on a spot</span>
+      <span><kbd>0</kbd></span><span>Back to all of Kenya</span>
+      <span><kbd>Arrows</kbd> <kbd>WASD</kbd></span><span>Pan the map</span>
+      <span><kbd>1</kbd>–<kbd>6</kbd></span><span>Switch lens from the toolbar</span>
+      <span><kbd>Esc</kbd></span><span>Close panels</span>
+    </div>
+    <p class="help-note">
+      Every colour comes from a published Kenyan dataset — KNBS 2019 census, KNBS Gross County
+      Product 2017, ESA WorldCover 2021, NASA SRTM, OpenStreetMap and the NDII disaster inventory.
+      A hex with no measurement is drawn as unknown; it is never treated as zero.
+    </p>
+  </section>
+
+  <div id="tooltip" hidden></div>
+  <div id="toast" hidden role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
