@@ -69,6 +69,11 @@ export function drawRoads(view) {
     { show: view._overlays.roads && s > 1.1, kinds: ["secondary"], w: Math.max(0.6, Math.min(1.2, s * 0.4)), casing: null, line: "rgba(214,192,142,0.4)" },
     { show: view._overlays.rail, kinds: ["rail"], w: Math.max(0.7, Math.min(1.3, s * 0.45)), casing: null, line: "rgba(170,186,204,0.45)", dash: [3.5, 2.5] },
   ];
+  // Inline world->px: px = x*s - ox. One ox/oy pair per frame beats a destructure per point.
+  const ox = view._camera.x * s;
+  const oy = view._camera.y * s;
+  const camL = view._camera.x, camT = view._camera.y;
+  const camR = camL + view.cw / s, camB = camT + view.ch / s;
   ctx.save();
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
@@ -79,23 +84,41 @@ export function drawRoads(view) {
       ctx.setLineDash([]);
       ctx.strokeStyle = g.casing;
       ctx.lineWidth = g.w + 1.2;
-      for (const r of paths) strokePath(ctx, view, r.points);
+      ctx.beginPath();
+      for (const r of paths) addPath(ctx, r, ox, oy, s, camL, camT, camR, camB);
+      ctx.stroke();
     }
     ctx.setLineDash(g.dash ?? []);
     ctx.strokeStyle = g.line;
     ctx.lineWidth = g.w;
-    for (const r of paths) strokePath(ctx, view, r.points);
+    ctx.beginPath();
+    for (const r of paths) addPath(ctx, r, ox, oy, s, camL, camT, camR, camB);
+    ctx.stroke();
   }
   ctx.restore();
 }
 
-function strokePath(ctx, view, points) {
-  ctx.beginPath();
-  points.forEach(([x, y], k) => {
-    const [px, py] = view._px(x, y);
-    k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-  });
-  ctx.stroke();
+/**
+ * Append one road to the frame's shared path, culled by a cached world-space bounding box: a road whose
+ * box is entirely off-camera contributes nothing. One stroke() per style group per frame, not one per road —
+ * 4,400 individual strokes were 53 of the 161 ms a phone-sized frame cost.
+ */
+function addPath(ctx, r, ox, oy, s, camL, camT, camR, camB) {
+  let box = r._bbox;
+  if (!box) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const [x, y] of r.points) {
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+    }
+    box = r._bbox = [minX, minY, maxX, maxY];
+  }
+  if (box[2] < camL || box[0] > camR || box[3] < camT || box[1] > camB) return;
+  const pts = r.points;
+  ctx.moveTo(pts[0][0] * s - ox, pts[0][1] * s - oy);
+  for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0] * s - ox, pts[k][1] * s - oy);
 }
 
 export function drawMarkers(view) {

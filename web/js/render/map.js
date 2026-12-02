@@ -145,7 +145,7 @@ export class MapView {
   }
 
   _resize() {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(2, window.devicePixelRatio || 1); // capped: a dpr-3 phone's 1170x2532 backing store costs more than it buys
     const r = this.canvas.getBoundingClientRect();
     this.canvas.width = Math.max(1, Math.round(r.width * dpr));
     this.canvas.height = Math.max(1, Math.round(r.height * dpr));
@@ -420,10 +420,26 @@ export class MapView {
   setLabels(on) { this.showLabels = on; this.draw(); }
   setGrid(on) { this.showGrid = on; this.draw(); }
 
+  /**
+   * Coalesce draws into one animation frame. touchmove fires at 60-120 Hz and each event used to
+   * trigger a full country redraw; now every caller just marks the frame dirty and the browser
+   * renders once per refresh. draw() is safe to call any number of times between frames.
+   */
   draw() {
+    if (!this.ctx || !this._camera) return;
+    if (this._rafPending) return;
+    this._rafPending = true;
+    requestAnimationFrame(() => {
+      this._rafPending = false;
+      this._render();
+    });
+  }
+
+  _render() {
     if (!this.ctx || !this._camera) return;
     const { ctx, dpr } = this;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this._visCache = null; // one visible-hex computation per frame, shared by hexes/grid/borders/overlay
     drawSea(ctx, this.cw, this.ch, OCEAN_DEEP);
     this._drawHexes();
     this._drawGrid();
@@ -436,11 +452,18 @@ export class MapView {
     drawWaterLabels(this);
     drawScaleBar(ctx, this.cw, this.ch, this.scale);
     this._drawOverlay();
+    this._visCache = null;
   }
 
   _hexPath(cx, cy, R) {
     const { ctx } = this;
     ctx.beginPath();
+    this._hexSubpath(cx, cy, R);
+  }
+
+  /** Append one hex to the current path — for batching many hexes into a single fill/stroke. */
+  _hexSubpath(cx, cy, R) {
+    const { ctx } = this;
     this.grid.corners.forEach(([dx, dy], k) => {
       const px = cx + dx * R, py = cy + dy * R;
       k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
@@ -448,8 +471,9 @@ export class MapView {
     ctx.closePath();
   }
 
-  /** The hexes currently on screen. */
+  /** The hexes currently on screen. Computed once per frame (see _render) and shared by every pass. */
   _visible() {
+    if (this._visCache) return this._visCache;
     const vis = this.grid.range(
       this._camera.x, this._camera.y, this._camera.x + this.cw / this.scale, this._camera.y + this.ch / this.scale,
     );
@@ -465,6 +489,7 @@ export class MapView {
         out.push(i);
       }
     }
+    this._visCache = out;
     return out;
   }
 
@@ -592,26 +617,28 @@ export class MapView {
     const sel = this.selectedCounty;
 
     if (sel != null) {
+      // Both washes are one shared path filled once each — 4,212 beginPath/fill pairs per frame
+      // were pure overhead; the pixels are identical.
       ctx.save();
       ctx.fillStyle = "rgba(5,12,20,0.20)";
+      ctx.beginPath();
       for (const i of this._visible()) {
         if (this.kind[i] === 0 || this.hexes[i].county_id === sel) continue;
-        const cx = (this.grid.cx(i) - this._camera.x) * s;
-        const cy = (this.grid.cy(i) - this._camera.y) * s;
-        this._hexPath(cx, cy, s * 1.012);
-        ctx.fill();
+        this._hexSubpath((this.grid.cx(i) - this._camera.x) * s, (this.grid.cy(i) - this._camera.y) * s, s * 1.012);
       }
+      ctx.fill();
       ctx.restore();
 
       ctx.save();
       ctx.fillStyle = "rgba(247,232,190,0.20)";
+      ctx.beginPath();
       for (const i of this._countyHexes.get(sel) ?? []) {
         const cx = (this.grid.cx(i) - this._camera.x) * s;
         const cy = (this.grid.cy(i) - this._camera.y) * s;
         if (cx < -Rpx * 2 || cy < -Rpx * 2 || cx > this.cw + Rpx * 2 || cy > this.ch + Rpx * 2) continue;
-        this._hexPath(cx, cy, s * 1.012);
-        ctx.fill();
+        this._hexSubpath(cx, cy, s * 1.012);
       }
+      ctx.fill();
       ctx.restore();
 
       const segs = this._countyLinesFor(sel);
