@@ -37,14 +37,41 @@ export const smoothstep = (a, b, x) => {
   return t * t * (3 - 2 * t);
 };
 
-// Sequential ramps per lens group; hue carries the meaning, not brightness alone.
+// Sequential ramps; hue carries the meaning, not brightness alone.
+//
+// Three cartographic rules hold every ramp here to the same standard:
+//   1. Grey and near-black mean "no data", never a value. No ramp may end near UNKNOWN_COLOR, or the
+//      lowest reading would be indistinguishable from a county that was never measured.
+//   2. Green means vegetation. A land-cover or crop reading may be green; an economic one may not, or a
+//      wealthy county would read as fertile.
+//   3. Warm ramps (cream -> gold -> orange -> red) mean magnitude. This is the choropleth convention for
+//      income and product, and it survives greyscale because each ramp is monotonic in luminance.
 export const RAMPS = {
   people: ["#f7f0d8", "#e2b23a", "#c96f2e", "#8f2d2d"],
   economy: ["#eef3e2", "#9ac36a", "#4c9462", "#1f5c50"],
   terrain: ["#1c2333", "#3e5a76", "#7d9bb0", "#d8cbb0", "#f2ead8"],
   nature: ["#f2d7c4", "#d88a5c", "#a34a4a", "#5c2330"],
   infrastructure: ["#dce7f2", "#89a8c9", "#4a6f9e", "#253c5e"],
+  // YlGn: pale cream-green is a true 0% cropland, not a gap; deep green is the most cropped land.
+  // Luminance 247 -> 204 -> 140 -> 77, so the rank survives greyscale and colour-vision deficiency.
+  agriculture: ["#f5f9e6", "#b7d98a", "#5aa05f", "#1f5c3a"],
+  // YlOrRd: the income convention. The dark end #8f2d2d sits at luminance 66, forty-two units clear of
+  // UNKNOWN_COLOR (24), so the poorest county never reads as unmeasured.
+  income: ["#fff7d6", "#f7c25c", "#e07b39", "#8f2d2d"],
 };
+
+// A lens may borrow a palette by name instead of wearing its group's. Only colour is overridden: the
+// scale still follows the lens's own group, so cropland stays on a quantile scale (half the cells are
+// exactly 0) and income stays on a log scale (a few counties carry most of the GDP). The map, the
+// legend and the almanac all resolve through paletteFor, so no surface can describe a ramp the map is
+// not wearing.
+export const LENS_PALETTE = {
+  cropland_pct: "agriculture",
+  gcp_total: "income",
+};
+
+/** The palette a lens is drawn with: its own group's, unless it borrows another. */
+export const paletteFor = (lens) => LENS_PALETTE[lens?.id] ?? lens?.group ?? "terrain";
 
 // ESA WorldCover class colours (published class palette, fixed codes).
 export const LANDCOVER_COLORS = {

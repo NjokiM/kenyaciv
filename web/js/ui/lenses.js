@@ -1,6 +1,6 @@
 // Lens catalogue access — reads web/data/catalog.json (metadata only, no values).
 
-import { LANDCOVER_COLORS, RAMPS, rampColor, toRGB } from "../color.js";
+import { LANDCOVER_COLORS, RAMPS, paletteFor, rampColor, toRGB } from "../color.js";
 
 let CATALOG = null;
 
@@ -41,7 +41,7 @@ export function rampFor(lens) {
         LANDCOVER_COLORS[codes.reduce((b, k) => (Math.abs(k - code) < Math.abs(b - code) ? k : b), codes[0])],
     };
   }
-  return { categorical: false, legend: null, stops: RAMPS[lens.group] ?? RAMPS.terrain, colorFor: null };
+  return { categorical: false, legend: null, stops: RAMPS[paletteFor(lens)] ?? RAMPS.terrain, colorFor: null };
 }
 
 // Kenya's cells are wildly skewed: population runs 269 -> 2.0M (three orders of magnitude), and half

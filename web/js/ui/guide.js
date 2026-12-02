@@ -5,7 +5,7 @@
 // quietly drift from the map it describes. The only thing asserted locally is the direction of a
 // colour ramp, and even that is measured from the palette.
 
-import { RAMPS, toRGB, LANDCOVER_COLORS } from "../color.js";
+import { RAMPS, paletteFor, toRGB, LANDCOVER_COLORS } from "../color.js";
 import { esc, compact, formatLensValue } from "../format.js";
 
 export const SECTIONS = [
@@ -23,10 +23,19 @@ function luminance(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-/** Which way a group's ramp runs: "darker" or "lighter" as the value rises. */
-function rampDirection(group) {
-  const stops = RAMPS[group] ?? RAMPS.terrain;
+/** Which way a ramp runs: "darkens" or "lightens" as the value rises. Measured, never assumed. */
+function rampDirection(stops) {
   return luminance(stops[stops.length - 1]) < luminance(stops[0]) ? "darkens" : "lightens";
+}
+
+/**
+ * The stops a lens is actually painted with — its group's ramp, or the one it borrows. Resolved through
+ * the same paletteFor the map and the legend use, so the almanac cannot show a ramp the map is not
+ * wearing. Categorical lenses return null: their colours are published classes, not a ranking.
+ */
+function stopsFor(lens) {
+  if (lens?.ramp === "categorical") return null;
+  return RAMPS[paletteFor(lens)] ?? RAMPS.terrain;
 }
 
 function n(value) {
@@ -34,8 +43,7 @@ function n(value) {
 }
 
 /** A ramp painted as a strip, with a short label at each end. */
-function rampStrip(group) {
-  const stops = RAMPS[group] ?? RAMPS.terrain;
+function rampStrip(stops) {
   return `<span class="alm-ramp" style="background:linear-gradient(90deg,${stops.join(",")})"></span>`;
 }
 
@@ -121,10 +129,16 @@ function renderAbout({ nation, lenses, groups, bar, sources, currentLens }) {
     .map((b) => (b.id === "terrain" ? "Terrain" : lenses.find((l) => l.id === b.id)?.title ?? b.label))
     .join(" · ");
 
+  const nowStops = currentLens ? stopsFor(currentLens) : null;
   const now = currentLens
     ? `Right now the map is coloured by <b>${esc(currentLens.title)}</b>${
         currentLens.unit ? ` (${esc(currentLens.unit)})` : ""
-      }, whose ramp <b>${esc(rampDirection(currentLens.group))}</b> as the value rises.`
+      }, ${
+        nowStops
+          ? `whose ramp <b>${esc(rampDirection(nowStops))}</b> as the value rises.`
+          : `whose colours are the published land-cover classes — two colours are two kinds of ground,
+             not more or less of anything.`
+      }`
     : `Right now the map shows the <b>painted terrain</b> base: land cover and elevation, with no data lens on top.`;
 
   const groupList = (groups ?? [])
@@ -409,21 +423,22 @@ function renderLenses({ lenses, groups, currentLens }) {
           const on = currentLens?.id === l.id;
           const unit = l.unit ? esc(l.unit) : l.format === "ksh" ? "KSh million" : "";
           const range = l.min != null && l.max != null ? `${esc(fmtNum(l.min))} – ${esc(fmtNum(l.max))}` : "—";
+          const stops = stopsFor(l);
+          const rampRow = stops
+            ? `<span class="alm-ramp-row">${rampStrip(stops)}<span>ramp ${esc(rampDirection(stops))} with the value</span></span>`
+            : "";
           return (
             `<button class="alm-lens${on ? " current" : ""}" data-lens="${esc(l.id)}" title="Colour the map by ${esc(l.title)}">` +
             `<span class="alm-lens-name">${esc(l.title)}${on ? ' <em>on the map</em>' : ""}</span>` +
             `<span class="alm-lens-unit">${unit}</span>` +
             `<span class="alm-lens-range">${range}</span>` +
             `</button>` +
+            rampRow +
             `<p class="alm-lens-desc">${esc(PLAIN(l.description))}</p>`
           );
         })
         .join("");
-      return sec(
-        g.title,
-        `<div class="alm-ramp-row">${rampStrip(g.id)}<span>ramp ${esc(rampDirection(g.id))} with the value</span></div>` +
-          `<div class="alm-lenses">${rows}</div>`
-      );
+      return sec(g.title, `<div class="alm-lenses">${rows}</div>`);
     })
     .join("");
 
