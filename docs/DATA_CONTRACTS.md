@@ -130,19 +130,24 @@ data/raw/<source_id>/
 ```
 
 `data/raw/` and `data/interim/` are git-ignored: they are big and reproducible
-from the registry. `web/data/` *is* committed, so the map renders from a clone
-without running the pipeline.
+from the registry. `web/data/` *is* committed (10 JSON files), so the map
+renders from a clone without running the pipeline.
 
 ## Prepass boundary
 
-The runtime pipeline imports **only the standard library**. Two datasets need
-decoders that are not in it, so they are produced by one-off scripts that write
-plain text/JSON into `data/raw/`:
+The runtime pipeline imports **only the standard library**. Three datasets need
+work the runtime should not do — a resumable multi-GB tile download, a 350 MB
+PBF parse, and 900 MB GeoTIFF plates — so each is handled by a one-off script
+under `tools/`. Only one of them needs a decoder that is not in the stdlib:
 
 | Script | Input | Output | Decoder |
 |---|---|---|---|
-| `tools/prep_srtm.py` | AWS `elevation-tiles-prod` SRTM `.hgt.gz` tiles | `data/raw/srtm/elevation.txt` (hex id → metres) | `gzip` + `array` (stdlib) |
+| `tools/fetch_srtm.sh` | AWS `elevation-tiles-prod` skadi SRTM `.hgt.gz` tiles | `data/raw/srtm_1arcsec/*.hgt.gz`, cached as downloaded | `curl` + `gzip` (stdlib) |
+| `tools/prep_srtm.py` | the cached skadi tiles | `tests/fixtures/srtm_sample.txt`; tile inventory and integrity checks (`--list`, `--validate`, `--stats`) | `gzip` + `array` (stdlib) |
 | `tools/prep_osm.py` | Geofabrik `kenya-latest.osm.pbf` | `data/raw/osm_geofabrik/*.json` | `osmium` (pip, one-off only) |
-| `tools/prep_worldcover.py` | ESA WorldCover tiles | `data/raw/worldcover/landcover.txt` | `gdal_translate` (one-off only) |
+| `tools/prep_worldcover.py` | ESA WorldCover COG plates | `data/interim/worldcover_coarse.txt` (one character per cell, ~600 m) | `urllib` + `zlib` COG overview reads (stdlib) |
 
+SRTM has no intermediate text file: `pipeline/sources/terrain.py` decodes the
+cached `.hgt.gz` tiles directly, a few at a time, so the whole grid stays
+memory-flat. `pipeline/sources/worldcover.py` reads the coarse text raster.
 Anything the runtime pipeline reads is text or JSON it can parse itself.

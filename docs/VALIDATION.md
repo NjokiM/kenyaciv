@@ -58,10 +58,14 @@ published figures:
 - SRTM tiles and WorldCover overviews have **no retained raw manifest**; their
   provenance is the fetch script, the prepass logs and the validation above.
   A stale `N00E036.hgt.gz.part` from an interrupted download remains in
-  `data/raw/srtm_1arcsec/`; it is git-ignored (`*.part`) and excluded by the
-  validator (83 complete, 0 broken).
-- `web/data/` is generated and untracked in this working tree; no commit or
-  push has been made. The final commit/push is left to the user.
+  `data/raw/srtm_1arcsec/`; it is covered by the `*.part` ignore rule and is
+  skipped by the validator, which only reads `*.hgt.gz` files (83 complete, 0
+  broken).
+- `web/data/` is generated **and committed** (10 JSON files). Re-running the
+  pipeline rewrites only `meta.generated` in `cities.json` and
+  `infrastructure.json`, so a fresh build leaves a timestamp-only diff in those
+  two files. No commit or push has been made; the final commit/push is left to
+  the user.
 - The sibling `usaciv` reference clone is used only as a design reference.
   `tests/test_reference_untouched.py` verifies its tree digest in place and
   skips when the clone is not adjacent (clean copies of this repo).

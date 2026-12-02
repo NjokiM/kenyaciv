@@ -4,9 +4,11 @@ One entry per dataset, with the URL that was actually verified during recon,
 the licence the publisher states, and an honest status:
 
 * ``ready``         – a single file the stdlib fetcher can download and parse.
-* ``needs-prepass`` – needs a one-off decoder (SRTM is stdlib gzip; OSM needs
-                      ``osmium``; WorldCover needs ``gdal_translate``) before
-                      the runtime pipeline can read it as text.
+* ``needs-prepass`` – needs one-off work before the runtime pipeline can read
+                      it: OSM needs ``osmium`` to decode the PBF; SRTM and
+                      WorldCover are decoded by the stdlib (cached skadi tiles
+                      read directly; COG overviews pulled by
+                      ``tools/prep_worldcover.py``).
 * ``optional``      – useful context but not required for the v1 map.
 
 The URL for each entry was checked with HEAD/GET on 2026-12-01. The three HDX
