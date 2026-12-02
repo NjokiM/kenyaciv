@@ -253,13 +253,13 @@ html, body {
 }
 
 
-/* ---- floating cards: county card, almanac, help ---- */
-#info, #almanac, #help {
+/* ---- floating cards: county card and help; the almanac is its own full-screen reference ---- */
+#info, #help {
   position: absolute; z-index: 8; color: var(--text2);
   background: var(--panel); border: 1px solid var(--border2); border-radius: 10px;
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55); backdrop-filter: blur(14px);
 }
-#info, #almanac {
+#info {
   top: 56px; right: 12px; width: 362px;
   /* The share of the rail column this card may use. `#rail-space` reserves the rest for the legend,
      so a card and the legend under it always fit the column instead of colliding. A shorter card
@@ -268,8 +268,8 @@ html, body {
   overflow-y: auto; padding: 16px;
   scrollbar-width: thin; scrollbar-color: #2a3a4c transparent;
 }
-#info::-webkit-scrollbar, #almanac::-webkit-scrollbar { width: 8px; }
-#info::-webkit-scrollbar-thumb, #almanac::-webkit-scrollbar-thumb {
+#info::-webkit-scrollbar { width: 8px; }
+#info::-webkit-scrollbar-thumb {
   background: #2a3a4c; border-radius: 4px;
 }
 .card-close {
@@ -284,11 +284,11 @@ html, body {
   margin: 0 0 3px; font: 600 9px var(--sans); letter-spacing: 0.2em;
   text-transform: uppercase; color: var(--text3);
 }
-#info h2, #almanac h2, #help h2 {
+#info h2, #help h2 {
   margin: 0 0 5px; font: 700 23px/1.12 var(--sans); letter-spacing: 0.11em;
   text-transform: uppercase; color: #fff; padding-right: 26px;
 }
-#info-sub, #almanac-sub {
+#info-sub {
   margin: 0 0 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
   font: 11px var(--mono); color: #8a99a9; letter-spacing: 0.02em;
 }
@@ -349,81 +349,264 @@ html, body {
 }
 #info-note { margin: 12px 0 0; color: var(--text3); font-size: 10px; line-height: 1.45; }
 
-/* almanac list */
-.alm-head {
-  display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; padding: 4px 6px 6px;
-  font: 600 8.5px var(--sans); letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--text3); border-bottom: 1px solid var(--border);
+/* ---- almanac: a full-screen reference over the map ----
+   Two panes on the panel's own navy, split by a gold hairline: a section rail on the left, one reading
+   pane on the right. It covers the map rather than floating over its corner, because it is a document
+   you read, not a card you glance at. */
+
+#almanac {
+  position: fixed; inset: 0; z-index: 20;
+  display: grid; grid-template-columns: 232px minmax(0, 1fr);
+  background: var(--bg); color: var(--text2);
+  border: 1px solid rgba(217, 169, 58, 0.42);
+  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.55);
+  animation: alm-in 0.16s ease-out;
 }
+#almanac[hidden] { display: none; }
+@keyframes alm-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* section rail */
+#almanac-nav {
+  display: flex; flex-direction: column; align-items: stretch;
+  padding: 30px 0 24px;
+  border-right: 1px solid rgba(217, 169, 58, 0.3);
+  background: linear-gradient(180deg, rgba(217, 169, 58, 0.035), transparent 40%);
+  overflow-y: auto;
+}
+.alm-wordmark {
+  margin: 0 0 26px; padding: 0 26px;
+  font: 600 16px/1 var(--serif); letter-spacing: 0.26em; color: var(--gold);
+}
+.alm-tab {
+  position: relative; display: block; width: 100%;
+  padding: 9px 26px; background: none; border: 0; cursor: pointer; text-align: left;
+  font: 400 13.5px/1.35 var(--sans); color: #cfc3a6; letter-spacing: 0.01em;
+  transition: color 0.12s ease, background 0.12s ease;
+}
+.alm-tab + .alm-tab { border-top: 1px solid rgba(217, 169, 58, 0.09); }
+.alm-tab:hover { color: var(--gold-pale); background: rgba(217, 169, 58, 0.06); }
+.alm-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.alm-tab.active {
+  color: var(--gold-pale);
+  background: linear-gradient(90deg, rgba(217, 169, 58, 0.16), rgba(217, 169, 58, 0.03));
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+/* reading pane */
+#almanac-main {
+  display: flex; flex-direction: column; min-width: 0; min-height: 0;
+  padding: 28px 34px 0;
+}
+#almanac-head { display: flex; align-items: center; gap: 12px; flex: none; }
+.alm-icon { color: var(--gold); font-size: 17px; line-height: 1; }
+#almanac-title {
+  flex: 1; margin: 0;
+  font: 600 30px/1.1 var(--serif); letter-spacing: 0.02em; color: var(--gold);
+}
+.alm-close {
+  position: absolute; top: 30px; right: 32px; z-index: 2;
+  width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
+  background: rgba(16, 26, 38, 0.9); border: 1px solid rgba(217, 169, 58, 0.55); border-radius: 50%;
+  color: var(--gold); font-size: 14px; line-height: 1; cursor: pointer;
+}
+.alm-close:hover { color: #fff; border-color: var(--gold-pale); }
+.alm-close:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+#almanac-sub {
+  flex: none; margin: 8px 0 0; padding-bottom: 16px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  border-bottom: 1px solid rgba(217, 169, 58, 0.18);
+  font: 11.5px var(--mono); letter-spacing: 0.04em; color: #8f8368;
+}
+#almanac-body {
+  flex: 1; min-height: 0; overflow-y: auto; padding: 22px 0 48px;
+  scrollbar-width: thin; scrollbar-color: #2a3a4c transparent;
+}
+#almanac-body::-webkit-scrollbar { width: 9px; }
+#almanac-body::-webkit-scrollbar-thumb { background: #2a3a4c; border-radius: 5px; }
+
+/* prose */
+.alm-lead { margin: 0 0 20px; font-size: 14.5px; line-height: 1.6; color: #d6cdb8; }
+.alm-sec { max-width: 940px; margin: 0 0 30px; }
+.alm-sec-h {
+  margin: 0 0 10px; font: 600 17px/1.25 var(--serif); letter-spacing: 0.015em; color: var(--gold-bright);
+}
+.alm-sec + .alm-sec { padding-top: 24px; border-top: 1px solid rgba(217, 169, 58, 0.13); }
+.alm-prose p { margin: 0 0 11px; font-size: 14px; line-height: 1.66; color: #c4cbd4; }
+.alm-prose b { color: #f1ece1; font-weight: 600; }
+.alm-prose a { color: var(--gold); text-decoration: underline; text-underline-offset: 2px; }
+.alm-prose a:hover { color: var(--gold-pale); }
+.alm-prose kbd {
+  display: inline-block; padding: 1px 6px; margin: 0 1px;
+  border: 1px solid var(--border2); border-radius: 4px; background: var(--control);
+  font: 11px var(--mono); color: #dfe7ef;
+}
+.alm-warn { margin: 0 0 4px; padding-left: 20px; }
+.alm-warn li { margin-bottom: 8px; font-size: 13.5px; line-height: 1.6; color: #c4cbd4; }
+.alm-warn li::marker { color: var(--gold); }
+
+/* tables */
+.alm-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 13px; }
+.alm-table th {
+  padding: 6px 12px 7px 0; text-align: left; vertical-align: bottom;
+  font: 600 10px var(--sans); letter-spacing: 0.13em; text-transform: uppercase; color: #8f8368;
+  border-bottom: 1px solid rgba(217, 169, 58, 0.22);
+}
+.alm-table td {
+  padding: 8px 12px 8px 0; vertical-align: top; color: #bfc7d0; line-height: 1.5;
+  border-bottom: 1px solid rgba(30, 42, 56, 0.85);
+}
+.alm-table td b { color: #ecf0f4; font-weight: 600; }
+.alm-table td:first-child { color: #e4e9ee; }
+.alm-src .alm-src-title { width: 34%; }
+.alm-src-uses { color: #8f99a4 !important; font-size: 12px; }
+
+/* terrain legend swatches */
+.alm-legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 10px 0 14px; padding: 0; list-style: none; }
+.alm-legend li { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: #c4cbd4; }
+.alm-swatch {
+  width: 13px; height: 13px; border-radius: 2px; flex: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+/* lens catalogue */
+.alm-ramp-row { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; font-size: 11.5px; color: #8f99a4; }
+.alm-ramp { display: inline-block; width: 132px; height: 9px; border-radius: 2px; border: 1px solid rgba(255, 255, 255, 0.14); }
+.alm-lenses { display: flex; flex-direction: column; }
+.alm-lens {
+  display: grid; grid-template-columns: minmax(0, 1fr) 128px 150px; gap: 14px; align-items: baseline;
+  width: 100%; padding: 8px 10px; margin: 0; background: none; border: 0; border-radius: 5px;
+  text-align: left; cursor: pointer; font: 13.5px var(--sans); color: #e4e9ee;
+  transition: background 0.12s ease;
+}
+.alm-lens:hover { background: rgba(217, 169, 58, 0.09); }
+.alm-lens:hover .alm-lens-name { color: var(--gold-pale); }
+.alm-lens:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.alm-lens.current {
+  background: rgba(217, 169, 58, 0.16);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+.alm-lens.current .alm-lens-name { color: var(--gold-pale); }
+.alm-lens-name { font-weight: 600; }
+.alm-lens-name em {
+  display: inline-block; margin-left: 10px; padding: 2px 8px;
+  border: 1px solid rgba(217, 169, 58, 0.55); border-radius: 9px;
+  font-style: normal; font: 600 9px var(--sans);
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-bright);
+  vertical-align: 2px;
+}
+.alm-lens-unit { color: #a7b1bc; font-size: 12px; }
+.alm-lens-range { color: #8f99a4; font: 12px var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+.alm-lens-desc {
+  margin: 0 0 8px; padding: 0 10px 0 12px;
+  font-size: 12px; line-height: 1.55; color: #8c96a2;
+  border-left: 1px solid rgba(217, 169, 58, 0.16);
+}
+
+/* county ranking: ONE grid for the header and every row, so no header can drift off its column */
+.alm-head,
 .alm-row {
-  display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center;
-  width: 100%; padding: 5px 6px; background: none; border: 0; border-radius: 5px;
-  color: #cfd9e3; font: 11.5px var(--sans); text-align: left; cursor: pointer;
-  position: relative;
+  display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(150px, 230px); gap: 0 16px;
+  grid-template-rows: auto auto; align-items: center;
 }
-.alm-row:hover { background: #1b2b3d; color: #fff; }
-.alm-row .alm-rank { color: var(--text3); font-variant-numeric: tabular-nums; font-size: 10px; }
-.alm-row .alm-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.alm-row .alm-val { color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 11px; }
-.alm-row .alm-bar {
-  position: absolute; left: 28px; right: 8px; bottom: 1px; height: 2px;
-  background: #1b2836; border-radius: 1px; overflow: hidden;
+.alm-head {
+  padding: 0 12px 9px; align-self: end;
+  font: 600 10px var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: #9a8c6e;
+  border-bottom: 1px solid rgba(217, 169, 58, 0.22);
 }
-.alm-row .alm-bar i { display: block; height: 100%; background: #b98a2e; }
-.alm-unknown { color: var(--text3); font-weight: 400; font-size: 10px; }
+.alm-head > span:nth-child(1),
+.alm-head > span:nth-child(3) { text-align: right; }
+.alm-list { display: flex; flex-direction: column; margin: 0 0 30px; }
+.alm-row {
+  width: 100%; padding: 9px 12px 11px;
+  background: none; border: 0; cursor: pointer;
+  font: 13.5px var(--sans); color: #d6dde5; text-align: left;
+}
+.alm-row + .alm-row { border-top: 1px solid rgba(30, 42, 56, 0.65); }
+.alm-row:hover { background: rgba(217, 169, 58, 0.07); color: #fff; }
+.alm-row:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.alm-rank { color: #9aa5b1; font: 12px var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+.alm-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alm-val { color: #f1ece1; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; font-size: 13px; }
+.alm-unknown { color: #8a96a3; font-weight: 400; font-style: italic; }
+/* a two-cell bar: an unpainted track the full width of the value column, filled in proportion, so a
+   short bar reads as "little of this" rather than a stray line near the number */
+.alm-bar {
+  grid-column: 3; grid-row: 2; width: 100%; height: 4px; margin-top: 3px;
+  background: rgba(233, 238, 244, 0.14); border-radius: 2px;
+}
+.alm-bar i { display: block; height: 100%; background: var(--gold); border-radius: 2px; min-width: 2px; }
 
-/* almanac reading guide: what the map shows and how to read it */
-#almanac-guide {
-  margin: 12px 0 2px; border: 1px solid var(--border2); border-radius: 8px;
-  background: rgba(20, 30, 42, 0.5); overflow: hidden;
-}
-#almanac-guide > summary {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 8px 10px; cursor: pointer; list-style: none;
-  font: 600 10px var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold);
-}
-#almanac-guide > summary::-webkit-details-marker { display: none; }
-#almanac-guide > summary:hover { background: rgba(217, 169, 58, 0.08); }
-#almanac-guide > summary:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
-.guide-chev { color: var(--text3); transition: transform 0.18s ease; }
-#almanac-guide[open] .guide-chev { transform: rotate(180deg); }
+/* ---- reading measure ----
+   One 76-character column, left-aligned, which is the width body text stops being tiring at. The ✕
+   stays pinned to the panel's top-right corner, so it is always where a dialog's close belongs. */
+#almanac-main { padding: 34px 44px 0; position: relative; }
+#almanac-body { padding-top: 22px; }
+#almanac-sub { margin-right: 60px; }
+#almanac-head { padding-right: 52px; }
+/* One measure for prose, one for the tabular blocks. `ch` cannot be used across the header and the
+   rows: the header is set at 10px and the rows at 13.5px, so the same 76ch would be two widths. */
+.alm-sec, .alm-lead { max-width: 720px; }
+.alm-rankwrap { max-width: 880px; }
+/* A table is allowed the wider measure — it is a list of facts, not a paragraph to read. */
+.alm-table { width: 100%; max-width: 940px; }
+.alm-prose p { font-size: 14.5px; line-height: 1.72; color: #cbd2db; }
+.alm-warn li { font-size: 14px; line-height: 1.68; color: #cbd2db; }
+.alm-table { font-size: 13.5px; }
+.alm-table th { color: #9a8c6e; }
+.alm-table td { padding: 9px 14px 9px 0; }
 
-.guide-body { padding: 2px 10px 9px; border-top: 1px solid var(--border); }
-.guide-sec { padding: 8px 0 1px; }
-.guide-sec + .guide-sec { border-top: 1px solid var(--border); }
-.guide-sec h4 {
-  margin: 0 0 5px; font: 600 10px var(--sans); letter-spacing: 0.12em;
-  text-transform: uppercase; color: #cfd9e3;
+/* sources table: give the publisher room and keep the link in its own column */
+.alm-src { table-layout: fixed; max-width: 1040px; }
+.alm-src th { font-size: 10.5px; color: #9a8c6e; }
+.alm-src td { font-size: 13px; }
+.alm-src .alm-src-title { width: 32%; }
+.alm-src th:nth-child(2) { width: 26%; }
+.alm-src th:nth-child(3) { width: 22%; }
+.alm-src th:nth-child(4) { width: 14%; }
+.alm-src th:nth-child(5) { width: 6%; }
+.alm-src-link { text-align: right; white-space: nowrap; }
+.alm-src-link a { color: var(--gold); text-decoration: none; font-size: 12px; }
+.alm-src-link a:hover { color: var(--gold-pale); text-decoration: underline; }
+.alm-dim { color: #6e7d8d; font-style: italic; }
+
+/* contrast pass: secondary text is still secondary, but no longer a strain */
+#almanac-sub { color: #9c917a; }
+.alm-now {
+  display: inline-block; padding: 3px 10px; border-radius: 10px;
+  border: 1px solid rgba(217, 169, 58, 0.55); background: rgba(217, 169, 58, 0.12);
+  color: var(--gold-bright); font-weight: 600; letter-spacing: 0.02em;
 }
-.guide-body p { margin: 0 0 6px; font-size: 11.5px; line-height: 1.48; color: var(--text2); }
-.guide-body b { color: #fff; font-weight: 600; }
-.guide-body kbd {
-  display: inline-block; padding: 0 4px; margin: 0 1px;
-  border: 1px solid var(--border2); border-radius: 3px; background: #16212e;
-  font: 10px var(--mono); color: #cfd9e3;
+.alm-tab { color: #c9bfa8; }
+.alm-ramp-row, .alm-lens-range, .alm-lens-unit { color: #9aa5b1; }
+.alm-lens-desc { color: #9aa5b1; }
+.alm-rank { color: #9aa5b1; }
+.alm-unknown { color: #8a96a3; }
+
+@media (max-width: 900px) {
+  #almanac-main { padding: 18px 16px 0; }
+  #almanac-head { padding-right: 0; }
+  #almanac-sub { margin-right: 0; }
+  .alm-sec, .alm-lead, .alm-list { max-width: none; }
 }
-/* The lens's own catalogue description, quoted verbatim so the guide cannot paraphrase a caveat away. */
-.guide-quote {
-  margin: 0 0 7px !important; padding: 7px 9px;
-  border-left: 2px solid var(--gold); border-radius: 0 4px 4px 0;
-  background: rgba(217, 169, 58, 0.07);
-  font-size: 10.5px !important; font-style: italic; color: #b9c6d3 !important;
+
+/* the map stays still underneath; only its scrolling is locked while the reference is open */
+body.almanac-open { overflow: hidden; }
+
+@media (max-width: 900px) {
+  #almanac { grid-template-columns: 1fr; }
+  #almanac-nav {
+    flex-direction: row; flex-wrap: wrap; gap: 0; padding: 12px 12px 8px;
+    border-right: 0; border-bottom: 1px solid rgba(217, 169, 58, 0.3);
+  }
+  .alm-wordmark { width: 100%; margin: 0 0 8px; padding: 0; font-size: 12px; letter-spacing: 0.24em; }
+  .alm-tab { width: auto; padding: 7px 11px; font-size: 12px; border-top: 0 !important; }
+  .alm-tab.active { box-shadow: inset 0 -2px 0 var(--gold); }
+  #almanac-title { font-size: 23px; padding-right: 48px; }
+  .alm-head, .alm-row { grid-template-columns: 30px minmax(0, 1fr) 110px; gap: 8px; }
+  .alm-bar { left: 46px; right: 120px; }
+  .alm-lens { grid-template-columns: minmax(0, 1fr) auto; }
+  .alm-lens-range { display: none; }
 }
-.guide-src { width: 100%; border-collapse: collapse; font-size: 10px; }
-.guide-src th {
-  padding: 3px 5px 5px 0; text-align: left; font: 600 8.5px var(--sans);
-  letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3);
-  border-bottom: 1px solid var(--border);
-}
-.guide-src td {
-  padding: 4px 5px 4px 0; vertical-align: top; color: var(--text2);
-  border-bottom: 1px solid rgba(30, 42, 56, 0.7); line-height: 1.35;
-}
-.guide-src td:first-child { color: #cfd9e3; }
-.guide-src td:last-child { color: var(--text3); }
-.guide-warn { margin: 0; padding-left: 15px; }
-.guide-warn li { margin-bottom: 5px; font-size: 11px; line-height: 1.45; color: var(--text2); }
-.guide-warn li::marker { color: var(--gold); }
 
 /* help card */
 #help {
@@ -487,7 +670,7 @@ html, body {
   #search-wrap { width: 150px; }
   #search-wrap kbd { display: none; }
   .pill-btn span { display: none; }
-  #info, #almanac { left: 50px; right: 8px; width: auto; top: 52px; }
+  #info { left: 50px; right: 8px; width: auto; top: 52px; }
   #legend { right: 8px; left: auto; bottom: 48px; width: 200px; }
   #toolbar { bottom: 6px; }
   #toolbar .tb-item { padding: 0 8px; }

@@ -103,17 +103,29 @@
     <p id="info-note"></p>
   </section>
 
-  <section id="almanac" hidden aria-label="County almanac">
-    <button id="almanac-close" class="card-close" title="Close">✕</button>
-    <p class="micro">ALMANAC</p>
-    <h2 id="almanac-title">Counties</h2>
-    <p id="almanac-sub"></p>
-    <details id="almanac-guide" open>
-      <summary><span>How to read this map</span><span class="guide-chev" aria-hidden="true">▾</span></summary>
-      <div id="almanac-guide-body"></div>
-    </details>
-    <h3 class="sec" id="almanac-list-head">Every county</h3>
-    <div id="almanac-body"></div>
+  <!-- The almanac is a full-screen reference over the map: a section rail on the left, one reading
+       pane on the right. Every section is generated from the live catalogue (see ui/guide.js), so it
+       describes the map actually on screen rather than a copy of it that can drift. -->
+  <section id="almanac" hidden aria-label="Almanac — a guide to this map" role="dialog" aria-modal="true">
+    <nav id="almanac-nav" aria-label="Almanac sections">
+      <p class="alm-wordmark">ALMANAC</p>
+      <button class="alm-tab" data-section="about">About this map</button>
+      <button class="alm-tab" data-section="counties">Counties</button>
+      <button class="alm-tab" data-section="terrain">Terrain</button>
+      <button class="alm-tab" data-section="lenses">Lenses</button>
+      <button class="alm-tab" data-section="resources">Resources</button>
+      <button class="alm-tab" data-section="sources">Sources</button>
+    </nav>
+
+    <div id="almanac-main">
+      <header id="almanac-head">
+        <span class="alm-icon" aria-hidden="true">❖</span>
+        <h2 id="almanac-title">About this map</h2>
+        <button id="almanac-close" class="alm-close" title="Close (Esc)" aria-label="Close almanac">✕</button>
+      </header>
+      <p id="almanac-sub"></p>
+      <div id="almanac-body"></div>
+    </div>
   </section>
 
   <section id="help" hidden aria-label="Help">

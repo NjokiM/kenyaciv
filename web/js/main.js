@@ -9,7 +9,7 @@ import { renderLegend } from "./ui/legend.js";
 import { show as showInfo, setData as setInfoData } from "./ui/infoPanel.js";
 import { renderKpis, wireSearch, wireShare, wireHelp } from "./ui/topbar.js";
 import { buildToolbar, setToolbarActive, toolbarIds, TOOLBAR } from "./ui/toolbar.js";
-import { renderAlmanac } from "./ui/almanac.js";
+import { renderAlmanac, SECTIONS } from "./ui/almanac.js";
 import { toast } from "./ui/toast.js";
 import { esc, formatLensValue } from "./format.js";
 
@@ -87,18 +87,23 @@ async function main() {
     if (!$("#almanac").hidden) renderAlmanacNow();
   }
 
+  // Which almanac section is open. Kept across a close so reopening returns you to where you were.
+  let almanacSection = SECTIONS[0].id;
+
   function renderAlmanacNow() {
     renderAlmanac(document, {
-      counties: counties.counties,
-      lens: currentLens,
-      lensDoc: currentLens ? LENS_VALUES.get(currentLens.id) : null,
+      section: almanacSection,
       onPick: (id) => { setAlmanac(false); selectCounty(id, { focus: true }); },
+      onPickLens: (id) => { setAlmanac(false); applyMode(id); },
       guide: {
         nation: nation(),
         lenses: lenses(),
         groups: groups(),
         bar: TOOLBAR,
         sources: (sourcesDoc.sources ?? []).filter((s) => (s.used_for ?? []).length),
+        counties: counties.counties,
+        currentLens,
+        lensDoc: currentLens ? LENS_VALUES.get(currentLens.id) : null,
       },
     });
   }
@@ -107,6 +112,7 @@ async function main() {
     const panel = $("#almanac");
     panel.hidden = !open;
     $("#btn-almanac").setAttribute("aria-pressed", String(open));
+    document.body.classList.toggle("almanac-open", open);
     if (open) {
       $("#info").hidden = true;
       selectedCounty = null;
@@ -115,6 +121,15 @@ async function main() {
     }
     layoutRightRail();
   }
+
+  // The section rail: one reading pane, swapped in place.
+  $("#almanac-nav").addEventListener("click", (e) => {
+    const tab = e.target.closest("[data-section]");
+    if (!tab) return;
+    almanacSection = tab.dataset.section;
+    // The pane scrolls itself: it brings the active lens into view when the catalogue opens.
+    renderAlmanacNow();
+  });
 
   buildToolbar(document, { lenses: lenses(), groups: groups(), onPick: applyMode });
 
@@ -179,12 +194,12 @@ async function main() {
   });
 
   // ---- right rail: the legend shares the county card's column, so it stacks under the card ----
-  // The legend belongs bottom-right, just above the (canvas-drawn) scale bar. The county card, almanac and
+  // The legend belongs bottom-right, just above the (canvas-drawn) scale bar. The county card and the
   // help card also anchor top-right, and a tall card would otherwise cover it. So whenever one is visible
   // the legend becomes a block below that card's actual height. The rail is only tall enough for both when
   // the card is capped (CSS: max-height calc(100% - 13.5rem), i.e. a column that fits a card plus a legend);
   // `#rail-space` is an invisible sibling of that fixed height, so the card and the legend share it exactly.
-  const RAIL_CARDS = ["#info", "#almanac", "#help"];
+  const RAIL_CARDS = ["#info", "#help"];
   const GAP = 10;
   function layoutRightRail() {
     const legend = $("#legend");
